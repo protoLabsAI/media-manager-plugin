@@ -25,12 +25,30 @@ Shareable and self-contained — drop it into any protoAgent whose host has
 - **View:** a **Media Manager** console (URL box + options, drag-drop upload,
   live ingest queue) at `/plugins/media_manager/view`.
 
+## Install
+
+From a protoAgent checkout:
+
+```bash
+python -m server plugin install https://github.com/protoLabsAI/media-manager-plugin
+python -m server plugin install-deps media_manager
+```
+
+You can also install it from **Settings → Plugins** in the console. Then enable it (below).
+
 ## Config (`media_manager:` section)
+
+**Not running in a container? Set the paths first.** The defaults live under
+`/sandbox` and `/library`. The plugin creates the job database folder when it
+loads, so on a normal host it fails to load until `db_path` points somewhere
+writable. Set `staging_dir`, `library_path` and `audio_path` too.
 
 | Key | Default | Notes |
 |---|---|---|
 | `library_path` | `/library/movies` | Container mount → a Jellyfin video library folder |
 | `audio_path` | `/library/music` | For audio-only extractions |
+| `db_path` | `/sandbox/media-manager/jobs.db` | Job queue database. Set in the config file |
+| `staging_dir` | `/sandbox/media-manager/staging` | Downloads and uploads in progress. Set in the config file |
 | `jellyfin_url` | `http://jellyfin:8096` | Jellyfin base URL |
 | `jellyfin_api_key` | *(secret)* | Triggers a scan post-ingest; empty → scheduled scan only. Env: `JELLYFIN_API_KEY` |
 | `subtitle_langs` | `[en]` | `.srt` languages to fetch |
@@ -53,6 +71,3 @@ media_manager:
   library_path: /library/movies
   jellyfin_url: http://jellyfin:8096
 ```
-
-First deployed inside **Frank** (`protoLabsAI/frank`) — see
-`homelab-iac/stacks/frank`.
